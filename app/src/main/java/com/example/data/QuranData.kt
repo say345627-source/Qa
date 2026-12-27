@@ -177,8 +177,13 @@ object QuranData {
         JuzItem(30, 78, "النبأ", 1, 582)
     )
 
-    fun getPageImageUrl(pageNumber: Int): String {
+    fun getPrimaryImageUrl(pageNumber: Int): String {
         val formatted = String.format("%03d", pageNumber)
-        return "https://raw.githubusercontent.com/quran-ws/quran-svg/main/mushafs/hafs/kfqc/svg/$formatted.svg"
+        return "https://cdn.jsdelivr.net/gh/GovarJabbar/Quran-PNG@master/$formatted.png"
+    }
+
+    fun getFallbackImageUrl(pageNumber: Int): String {
+        val formatted = String.format("%03d", pageNumber)
+        return "https://raw.githubusercontent.com/GovarJabbar/Quran-PNG/master/$formatted.png"
     }
 }

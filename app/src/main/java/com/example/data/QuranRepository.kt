@@ -3,7 +3,6 @@ package com.example.data
 import android.content.Context
 import android.content.SharedPreferences
 import coil.ImageLoader
-import coil.decode.SvgDecoder
 import coil.request.ImageRequest
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -26,9 +25,7 @@ class QuranRepository(private val context: Context) {
     val lastReadPage: StateFlow<Int> = _lastReadPage.asStateFlow()
 
     init {
-        val imageLoader = ImageLoader.Builder(context)
-            .components { add(SvgDecoder.Factory()) }
-            .build()
+        val imageLoader = ImageLoader.Builder(context).build()
         startSilentBackgroundCaching(imageLoader, _lastReadPage.value)
     }
 
@@ -48,16 +45,21 @@ class QuranRepository(private val context: Context) {
             val pages = (startPage..total) + (1 until startPage)
             for (page in pages) {
                 try {
-                    val url = QuranData.getPageImageUrl(page)
-                    val request = ImageRequest.Builder(context)
-                        .data(url)
-                        .memoryCacheKey(url)
-                        .diskCacheKey(url)
-                        .build()
-                    imageLoader.execute(request)
+                    val primaryUrl = QuranData.getPrimaryImageUrl(page)
+                    val req = ImageRequest.Builder(context).data(primaryUrl).build()
+                    val result = imageLoader.execute(req)
+                    if (result is coil.request.ErrorResult) {
+                        val fallbackUrl = QuranData.getFallbackImageUrl(page)
+                        val fallbackReq = ImageRequest.Builder(context).data(fallbackUrl).build()
+                        imageLoader.execute(fallbackReq)
+                    }
                     delay(300L) // Small delay so reading is never slowed down
                 } catch (e: Exception) {
-                    break
+                    try {
+                        val fallbackUrl = QuranData.getFallbackImageUrl(page)
+                        val fallbackReq = ImageRequest.Builder(context).data(fallbackUrl).build()
+                        imageLoader.execute(fallbackReq)
+                    } catch (_: Exception) {}
                 }
             }
         }

@@ -13,9 +13,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
-import coil.Coil
-import coil.ImageLoader
-import coil.decode.SvgDecoder
 import com.example.data.QuranRepository
 import com.example.ui.screens.HomeScreen
 import com.example.ui.theme.MyApplicationTheme
@@ -25,12 +22,6 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
-        val imageLoader = ImageLoader.Builder(applicationContext)
-            .components { add(SvgDecoder.Factory()) }
-            .build()
-        Coil.setImageLoader(imageLoader)
-
         repository = QuranRepository(applicationContext)
         enableEdgeToEdge()
 

@@ -33,6 +33,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import coil.compose.SubcomposeAsyncImage
 import coil.request.ImageRequest
@@ -108,7 +109,8 @@ fun MushafScreen(
             reverseLayout = false
         ) { pageIndex ->
             val pageNum = pageIndex + 1
-            val imageUrl = QuranData.getPageImageUrl(pageNum)
+            var useFallback by remember(pageNum) { mutableStateOf(false) }
+            val imageUrl = if (useFallback) QuranData.getFallbackImageUrl(pageNum) else QuranData.getPrimaryImageUrl(pageNum)
 
             val pageOffset = (pagerState.currentPage - pageIndex) + pagerState.currentPageOffsetFraction
             val animRotationY = (-pageOffset * 25f).coerceIn(-50f, 50f)
@@ -171,7 +173,6 @@ fun MushafScreen(
                             scaleY = animScaleEffect
                         }
                 ) {
-                    // Classic Islamic Double-Line Page Frame
                     Card(
                         modifier = Modifier.fillMaxSize(),
                         shape = RoundedCornerShape(12.dp),
@@ -217,19 +218,30 @@ fun MushafScreen(
                                             CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                                         }
                                     },
-                                    error = {
+                                    error = { state ->
+                                        val errorMsg = state.result.throwable.localizedMessage ?: "Unknown network error"
                                         Column(
-                                            modifier = Modifier.fillMaxSize(),
+                                            modifier = Modifier.fillMaxSize().padding(16.dp),
                                             horizontalAlignment = Alignment.CenterHorizontally,
                                             verticalArrangement = Arrangement.Center
                                         ) {
                                             Text(
                                                 text = "تعذر تحميل الصفحة. تحقق من اتصال الإنترنت.",
                                                 style = MaterialTheme.typography.bodyMedium,
-                                                color = MaterialTheme.colorScheme.error
+                                                color = MaterialTheme.colorScheme.error,
+                                                textAlign = TextAlign.Center
+                                            )
+                                            Spacer(modifier = Modifier.height(8.dp))
+                                            Text(
+                                                text = errorMsg,
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                                                textAlign = TextAlign.Center
                                             )
                                             Spacer(modifier = Modifier.height(12.dp))
-                                            Button(onClick = { /* Coil auto retry */ }) {
+                                            Button(onClick = {
+                                                useFallback = !useFallback
+                                            }) {
                                                 Icon(Icons.Default.Refresh, contentDescription = null)
                                                 Spacer(modifier = Modifier.width(8.dp))
                                                 Text("إعادة المحاولة")
@@ -241,7 +253,6 @@ fun MushafScreen(
                         }
                     }
 
-                    // Spine shadow gradient on inner turning edge
                     val isEven = pageNum % 2 == 0
                     Box(
                         modifier = Modifier
@@ -262,12 +273,14 @@ fun MushafScreen(
             }
         }
 
-        // Top Overlay Bar
+        // Top Overlay Bar wrapped in statusBarsPadding to avoid status bar overlap
         AnimatedVisibility(
             visible = uiVisible,
             enter = fadeIn(),
             exit = fadeOut(),
-            modifier = Modifier.align(Alignment.TopCenter)
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .statusBarsPadding()
         ) {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
