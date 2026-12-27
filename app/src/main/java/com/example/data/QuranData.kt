@@ -178,11 +178,12 @@ object QuranData {
     )
 
     fun getPrimaryImageUrl(pageNumber: Int): String {
-        val formatted = String.format("%03d", pageNumber)
-        return "https://cdn.jsdelivr.net/gh/GovarJabbar/Quran-PNG@master/$formatted.png"
+        // This mirror stores pages as 1.png ... 604.png (not zero-padded).
+        return "https://cdn.jsdelivr.net/gh/sufone/medina-mushaf@master/png-d150/$pageNumber.png"
     }
 
     fun getFallbackImageUrl(pageNumber: Int): String {
+        // Independent mirror; filenames are zero-padded.
         val formatted = String.format("%03d", pageNumber)
         return "https://raw.githubusercontent.com/GovarJabbar/Quran-PNG/master/$formatted.png"
     }

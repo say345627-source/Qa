@@ -219,32 +219,49 @@ fun MushafScreen(
                                         }
                                     },
                                     error = { state ->
-                                        val errorMsg = state.result.throwable.localizedMessage ?: "Unknown network error"
-                                        Column(
-                                            modifier = Modifier.fillMaxSize().padding(16.dp),
-                                            horizontalAlignment = Alignment.CenterHorizontally,
-                                            verticalArrangement = Arrangement.Center
-                                        ) {
-                                            Text(
-                                                text = "تعذر تحميل الصفحة. تحقق من اتصال الإنترنت.",
-                                                style = MaterialTheme.typography.bodyMedium,
-                                                color = MaterialTheme.colorScheme.error,
-                                                textAlign = TextAlign.Center
-                                            )
-                                            Spacer(modifier = Modifier.height(8.dp))
-                                            Text(
-                                                text = errorMsg,
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-                                                textAlign = TextAlign.Center
-                                            )
-                                            Spacer(modifier = Modifier.height(12.dp))
-                                            Button(onClick = {
-                                                useFallback = !useFallback
-                                            }) {
-                                                Icon(Icons.Default.Refresh, contentDescription = null)
-                                                Spacer(modifier = Modifier.width(8.dp))
-                                                Text("إعادة المحاولة")
+                                        if (!useFallback) {
+                                            // Switch automatically to the independent mirror if the main CDN fails.
+                                            LaunchedEffect(pageNum) {
+                                                useFallback = true
+                                            }
+                                            Box(
+                                                modifier = Modifier.fillMaxSize(),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                                    CircularProgressIndicator()
+                                                    Spacer(modifier = Modifier.height(12.dp))
+                                                    Text("جاري تجربة مصدر بديل للمصحف")
+                                                }
+                                            }
+                                        } else {
+                                            val errorMsg = state.result.throwable.localizedMessage ?: "Network error"
+                                            Column(
+                                                modifier = Modifier.fillMaxSize().padding(16.dp),
+                                                horizontalAlignment = Alignment.CenterHorizontally,
+                                                verticalArrangement = Arrangement.Center
+                                            ) {
+                                                Text(
+                                                    text = "تعذر تحميل الصفحة حالياً. تحقق من اتصال الإنترنت ثم أعد المحاولة.",
+                                                    style = MaterialTheme.typography.bodyMedium,
+                                                    color = MaterialTheme.colorScheme.error,
+                                                    textAlign = TextAlign.Center
+                                                )
+                                                Spacer(modifier = Modifier.height(8.dp))
+                                                Text(
+                                                    text = errorMsg,
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                                                    textAlign = TextAlign.Center
+                                                )
+                                                Spacer(modifier = Modifier.height(12.dp))
+                                                Button(onClick = {
+                                                    useFallback = false
+                                                }) {
+                                                    Icon(Icons.Default.Refresh, contentDescription = null)
+                                                    Spacer(modifier = Modifier.width(8.dp))
+                                                    Text("إعادة المحاولة")
+                                                }
                                             }
                                         }
                                     }
