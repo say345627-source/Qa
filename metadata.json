@@ -1,0 +1,6 @@
+{
+  "name": "Quran Kareem",
+  "description": "A clean, offline-first Quran reading app with 604 Madinah Mushaf pages, Surah index, Juz, search, bookmarks, and dark mode.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
