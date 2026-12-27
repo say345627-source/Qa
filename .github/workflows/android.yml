@@ -1,4 +1,5 @@
 name: Build Quran Kareem APK
+# Rebuild after the mushaf image-loading fix.
 
 on:
   push:
