@@ -37,6 +37,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import coil.compose.SubcomposeAsyncImage
 import coil.request.ImageRequest
+import java.io.File
 import com.example.data.Bookmark
 import com.example.data.QuranData
 import kotlinx.coroutines.launch
@@ -110,13 +111,14 @@ fun MushafScreen(
         ) { pageIndex ->
             val pageNum = pageIndex + 1
             var useFallback by remember(pageNum) { mutableStateOf(false) }
-            val imageUrl = if (useFallback) QuranData.getFallbackImageUrl(pageNum) else QuranData.getPrimaryImageUrl(pageNum)
+            val localPageFile = File(LocalContext.current.filesDir, "quran_pages/page_$pageNum.png")
+            val imageUrl: Any = if (localPageFile.exists() && localPageFile.length() > 0L) localPageFile else if (useFallback) QuranData.getFallbackImageUrl(pageNum) else QuranData.getPrimaryImageUrl(pageNum)
 
             val pageOffset = (pagerState.currentPage - pageIndex) + pagerState.currentPageOffsetFraction
             val animRotationY = (-pageOffset * 25f).coerceIn(-50f, 50f)
             val animScaleEffect = (1f - (pageOffset.absoluteValue * 0.1f)).coerceIn(0.85f, 1.0f)
 
-            var scale by remember { mutableStateOf(1f) }
+            var scale by remember { mutableStateOf(1.12f) }
             var offset by remember { mutableStateOf(Offset.Zero) }
             val isZoomed = scale > 1.05f
 
