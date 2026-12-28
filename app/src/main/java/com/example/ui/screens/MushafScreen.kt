@@ -108,9 +108,15 @@ fun MushafScreen(
             reverseLayout = false
         ) { pageIndex ->
             val pageNum = pageIndex + 1
+            var assetFailed by remember(pageNum) { mutableStateOf(false) }
             var useFallback by remember(pageNum) { mutableStateOf(false) }
             val localPageFile = File(LocalContext.current.filesDir, "quran_pages/page_$pageNum.png")
-            val imageUrl: Any = if (localPageFile.exists() && localPageFile.length() > 0L) localPageFile else if (useFallback) QuranData.getFallbackImageUrl(pageNum) else QuranData.getPrimaryImageUrl(pageNum)
+            val imageUrl: Any = when {
+                localPageFile.exists() && localPageFile.length() > 0L -> localPageFile
+                !assetFailed -> "file:///android_asset/quran_pages/page_$pageNum.png"
+                !useFallback -> QuranData.getPrimaryImageUrl(pageNum)
+                else -> QuranData.getFallbackImageUrl(pageNum)
+            }
 
             val pageOffset = (pagerState.currentPage - pageIndex) + pagerState.currentPageOffsetFraction
             val animRotationY = (-pageOffset * 25f).coerceIn(-50f, 50f)
@@ -203,10 +209,10 @@ fun MushafScreen(
                                         }
                                     },
                                     error = { state ->
-                                        if (!useFallback) {
-                                            // Switch automatically to the independent mirror if the main CDN fails.
-                                            LaunchedEffect(pageNum) {
-                                                useFallback = true
+                                        if (!assetFailed || !useFallback) {
+                                            // Try the bundled offline page first, then both existing online mirrors.
+                                            LaunchedEffect(pageNum, assetFailed, useFallback) {
+                                                if (!assetFailed) assetFailed = true else useFallback = true
                                             }
                                             Box(
                                                 modifier = Modifier.fillMaxSize(),
@@ -215,7 +221,7 @@ fun MushafScreen(
                                                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                                     CircularProgressIndicator()
                                                     Spacer(modifier = Modifier.height(12.dp))
-                                                    Text("جاري تجربة مصدر بديل للمصحف")
+                                                    Text(if (!assetFailed) "جاري فتح الصفحة المحفوظة داخل التطبيق" else "جاري تجربة مصدر احتياطي للمصحف")
                                                 }
                                             }
                                         } else {
@@ -240,6 +246,7 @@ fun MushafScreen(
                                                 )
                                                 Spacer(modifier = Modifier.height(12.dp))
                                                 Button(onClick = {
+                                                    assetFailed = false
                                                     useFallback = false
                                                 }) {
                                                     Icon(Icons.Default.Refresh, contentDescription = null)
