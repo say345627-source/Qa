@@ -165,7 +165,7 @@ fun MushafScreen(
                 ) {
                     Card(
                         modifier = Modifier.fillMaxSize(),
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(0.dp),
                         border = BorderStroke(1.5.dp, frameColor),
                         colors = CardDefaults.cardColors(containerColor = backgroundColor),
                         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
@@ -173,12 +173,12 @@ fun MushafScreen(
                         Box(
                             modifier = Modifier
                                 .fillMaxSize()
-                                .padding(4.dp),
+                                .padding(0.dp),
                             contentAlignment = Alignment.Center
                         ) {
                             Surface(
                                 modifier = Modifier.fillMaxSize(),
-                                shape = RoundedCornerShape(10.dp),
+                                shape = RoundedCornerShape(0.dp),
                                 border = BorderStroke(0.75.dp, frameColor.copy(alpha = 0.5f)),
                                 color = Color.Transparent
                             ) {
@@ -188,7 +188,7 @@ fun MushafScreen(
                                         .crossfade(true)
                                         .build(),
                                     contentDescription = "صفحة المصحف $pageNum",
-                                    contentScale = ContentScale.FillWidth,
+                                    contentScale = ContentScale.FillBounds,
                                     colorFilter = colorFilter,
                                     modifier = Modifier
                                         .fillMaxSize(),
