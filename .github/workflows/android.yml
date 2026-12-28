@@ -57,7 +57,7 @@ jobs:
 
           output = pathlib.Path("app/src/main/assets/quran_pages")
           output.mkdir(parents=True, exist_ok=True)
-          base = "https://raw.githubusercontent.com/GovarJabbar/Quran-PNG/b189391148dfb4d7b44e7de40fe2cf942e7c84ac/{:03d}.png"
+          base = "https://raw.githubusercontent.com/sufone/medina-mushaf/ba9088e03bf4af299da04f8efc70a19fe00448b9/png-d150/{}.png"
 
           def download(page):
               target = output / f"page_{page}.png"
