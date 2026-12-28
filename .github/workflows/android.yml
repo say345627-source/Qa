@@ -87,6 +87,40 @@ jobs:
           print(f"Bundled {len(files)} mushaf pages ({total / 1024 / 1024:.1f} MiB)")
           PY
 
+      - name: Losslessly compress bundled pages as WebP
+        run: |
+          python3 -m pip install --quiet --break-system-packages Pillow
+          python3 - <<'PY'
+          import concurrent.futures
+          import pathlib
+          from PIL import Image
+
+          directory = pathlib.Path("app/src/main/assets/quran_pages")
+          pages = sorted(directory.glob("page_*.png"))
+
+          def convert(source):
+              target = source.with_suffix(".webp")
+              with Image.open(source) as image:
+                  image.save(target, format="WEBP", lossless=True, quality=100, method=3)
+              with target.open("rb") as stream:
+                  if stream.read(4) != b"RIFF":
+                      raise RuntimeError(f"Invalid WebP output: {target.name}")
+                  stream.seek(8)
+                  if stream.read(4) != b"WEBP":
+                      raise RuntimeError(f"Invalid WebP output: {target.name}")
+              source.unlink()
+              return target.stat().st_size
+
+          total = 0
+          with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+              for size in pool.map(convert, pages):
+                  total += size
+          converted = list(directory.glob("page_*.webp"))
+          if len(converted) != 604 or list(directory.glob("page_*.png")):
+              raise RuntimeError(f"Expected 604 WebP pages, found {len(converted)}")
+          print(f"Bundled {len(converted)} lossless WebP pages ({total / 1024 / 1024:.1f} MiB)")
+          PY
+
       - name: Build debug APK
         run: |
           chmod +x ./gradlew
