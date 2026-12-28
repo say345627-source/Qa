@@ -48,6 +48,43 @@ jobs:
             -validity 10000 \
             -dname "CN=Android Debug,O=Android,C=US"
 
+      - name: Bundle all 604 mushaf pages for offline reading
+        run: |
+          python3 - <<'PY'
+          import concurrent.futures
+          import pathlib
+          import urllib.request
+
+          output = pathlib.Path("app/src/main/assets/quran_pages")
+          output.mkdir(parents=True, exist_ok=True)
+          base = "https://raw.githubusercontent.com/GovarJabbar/Quran-PNG/b189391148dfb4d7b44e7de40fe2cf942e7c84ac/{:03d}.png"
+
+          def download(page):
+              target = output / f"page_{page}.png"
+              request = urllib.request.Request(base.format(page), headers={"User-Agent": "QuranKareem-Offline-Builder"})
+              last_error = None
+              for attempt in range(4):
+                  try:
+                      with urllib.request.urlopen(request, timeout=60) as response:
+                          data = response.read()
+                      if not data.startswith(b"\\x89PNG\\r\\n\\x1a\\n"):
+                          raise RuntimeError(f"Page {page}: response is not a PNG")
+                      target.write_bytes(data)
+                      return len(data)
+                  except Exception as error:
+                      last_error = error
+              raise RuntimeError(f"Could not download page {page}: {last_error}")
+
+          total = 0
+          with concurrent.futures.ThreadPoolExecutor(max_workers=12) as pool:
+              for size in pool.map(download, range(1, 605)):
+                  total += size
+          files = list(output.glob("page_*.png"))
+          if len(files) != 604:
+              raise RuntimeError(f"Expected 604 pages, found {len(files)}")
+          print(f"Bundled {len(files)} mushaf pages ({total / 1024 / 1024:.1f} MiB)")
+          PY
+
       - name: Build debug APK
         run: |
           chmod +x ./gradlew
