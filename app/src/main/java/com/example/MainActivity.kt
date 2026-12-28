@@ -4,6 +4,12 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.work.Constraints
+import androidx.work.ExistingWorkPolicy
+import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkManager
+import com.example.data.QuranPreloadWorker
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -23,6 +29,15 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         repository = QuranRepository(applicationContext)
+        val preloadConstraints = Constraints.Builder()
+            .setRequiredNetworkType(NetworkType.UNMETERED)
+            .build()
+        val preloadRequest = OneTimeWorkRequestBuilder<QuranPreloadWorker>()
+            .setConstraints(preloadConstraints)
+            .build()
+        WorkManager.getInstance(applicationContext).enqueueUniqueWork(
+            "quran-page-preload-1", ExistingWorkPolicy.KEEP, preloadRequest
+        )
         enableEdgeToEdge()
 
         setContent {
