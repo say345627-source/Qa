@@ -113,7 +113,7 @@ fun MushafScreen(
             val localPageFile = File(LocalContext.current.filesDir, "quran_pages/page_$pageNum.png")
             val imageUrl: Any = when {
                 localPageFile.exists() && localPageFile.length() > 0L -> localPageFile
-                !assetFailed -> "file:///android_asset/quran_pages/page_$pageNum.png"
+                !assetFailed -> "file:///android_asset/quran_pages/page_$pageNum.webp"
                 !useFallback -> QuranData.getPrimaryImageUrl(pageNum)
                 else -> QuranData.getFallbackImageUrl(pageNum)
             }
