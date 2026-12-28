@@ -163,11 +163,11 @@ fun MushafScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(0.dp)
+                        .padding(8.dp)
                         .graphicsLayer {
                             cameraDistance = 12f * density
                             this.rotationY = animRotationY
-                            scaleX = animScaleEffect * 1.08f
+                            scaleX = animScaleEffect
                             scaleY = animScaleEffect
                         }
                 ) {
