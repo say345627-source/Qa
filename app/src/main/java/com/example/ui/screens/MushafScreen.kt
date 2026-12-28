@@ -6,8 +6,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.rememberTransformableState
-import androidx.compose.foundation.gestures.transformable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -23,7 +21,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
@@ -118,19 +115,10 @@ fun MushafScreen(
             val animRotationY = (-pageOffset * 25f).coerceIn(-50f, 50f)
             val animScaleEffect = (1f - (pageOffset.absoluteValue * 0.1f)).coerceIn(0.85f, 1.0f)
 
-            var scale by remember { mutableStateOf(1.12f) }
-            var offset by remember { mutableStateOf(Offset.Zero) }
-            val isZoomed = scale > 1.05f
-
-            val transformableState = rememberTransformableState { zoomChange, offsetChange, _ ->
-                scale = (scale * zoomChange).coerceIn(1.0f, 3.0f)
-                offset = if (scale > 1.0f) offset + offsetChange else Offset.Zero
-            }
-
             BoxWithConstraints(
                 modifier = Modifier
                     .fillMaxSize()
-                    .pointerInput(isZoomed) {
+                    .pointerInput(Unit) {
                         detectTapGestures(
                             onTap = { tapOffset ->
                                 val width = size.width
@@ -167,7 +155,7 @@ fun MushafScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(horizontal = 8.dp, vertical = 4.dp)
+                        .padding(0.dp)
                         .graphicsLayer {
                             cameraDistance = 12f * density
                             this.rotationY = animRotationY
@@ -200,18 +188,10 @@ fun MushafScreen(
                                         .crossfade(true)
                                         .build(),
                                     contentDescription = "صفحة المصحف $pageNum",
-                                    contentScale = ContentScale.Fit,
+                                    contentScale = ContentScale.FillWidth,
                                     colorFilter = colorFilter,
                                     modifier = Modifier
-                                        .fillMaxSize()
-                                        .padding(4.dp)
-                                        .graphicsLayer(
-                                            scaleX = scale,
-                                            scaleY = scale,
-                                            translationX = if (isZoomed) offset.x else 0f,
-                                            translationY = if (isZoomed) offset.y else 0f
-                                        )
-                                        .transformable(transformableState),
+                                        .fillMaxSize(),
                                     loading = {
                                         Box(
                                             modifier = Modifier.fillMaxSize(),
