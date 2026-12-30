@@ -35,7 +35,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import coil.compose.SubcomposeAsyncImage
 import coil.request.ImageRequest
-import java.io.File
 import com.example.data.Bookmark
 import com.example.data.QuranData
 import kotlinx.coroutines.launch
@@ -108,15 +107,7 @@ fun MushafScreen(
             reverseLayout = false
         ) { pageIndex ->
             val pageNum = pageIndex + 1
-            var assetFailed by remember(pageNum) { mutableStateOf(false) }
-            var useFallback by remember(pageNum) { mutableStateOf(false) }
-            val localPageFile = File(LocalContext.current.filesDir, "quran_pages/page_$pageNum.png")
-            val imageUrl: Any = when {
-                localPageFile.exists() && localPageFile.length() > 0L -> localPageFile
-                !assetFailed -> "file:///android_asset/quran_pages/page_$pageNum.webp"
-                !useFallback -> QuranData.getPrimaryImageUrl(pageNum)
-                else -> QuranData.getFallbackImageUrl(pageNum)
-            }
+            val imageUrl = "file:///android_asset/quran_pages/page_$pageNum.webp"
 
             val pageOffset = (pagerState.currentPage - pageIndex) + pagerState.currentPageOffsetFraction
             val animRotationY = (-pageOffset * 25f).coerceIn(-50f, 50f)
@@ -208,53 +199,26 @@ fun MushafScreen(
                                             CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                                         }
                                     },
-                                    error = { state ->
-                                        if (!assetFailed || !useFallback) {
-                                            // Try the bundled offline page first, then both existing online mirrors.
-                                            LaunchedEffect(pageNum, assetFailed, useFallback) {
-                                                if (!assetFailed) assetFailed = true else useFallback = true
-                                            }
-                                            Box(
-                                                modifier = Modifier.fillMaxSize(),
-                                                contentAlignment = Alignment.Center
-                                            ) {
-                                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                                    CircularProgressIndicator()
-                                                    Spacer(modifier = Modifier.height(12.dp))
-                                                    Text(if (!assetFailed) "جاري فتح الصفحة المحفوظة داخل التطبيق" else "جاري تجربة مصدر احتياطي للمصحف")
-                                                }
-                                            }
-                                        } else {
-                                            val errorMsg = state.result.throwable.localizedMessage ?: "Network error"
-                                            Column(
-                                                modifier = Modifier.fillMaxSize().padding(16.dp),
-                                                horizontalAlignment = Alignment.CenterHorizontally,
-                                                verticalArrangement = Arrangement.Center
-                                            ) {
-                                                Text(
-                                                    text = "تعذر تحميل الصفحة حالياً. تحقق من اتصال الإنترنت ثم أعد المحاولة.",
-                                                    style = MaterialTheme.typography.bodyMedium,
-                                                    color = MaterialTheme.colorScheme.error,
-                                                    textAlign = TextAlign.Center
-                                                )
-                                                Spacer(modifier = Modifier.height(8.dp))
-                                                Text(
-                                                    text = errorMsg,
-                                                    style = MaterialTheme.typography.bodySmall,
-                                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-                                                    textAlign = TextAlign.Center
-                                                )
-                                                Spacer(modifier = Modifier.height(12.dp))
-                                                Button(onClick = {
-                                                    assetFailed = false
-                                                    useFallback = false
-                                                }) {
-                                                    Icon(Icons.Default.Refresh, contentDescription = null)
-                                                    Spacer(modifier = Modifier.width(8.dp))
-                                                    Text("إعادة المحاولة")
-                                                }
+                                    error = {
+                                        Column(
+                                            modifier = Modifier.fillMaxSize().padding(16.dp),
+                                            horizontalAlignment = Alignment.CenterHorizontally,
+                                            verticalArrangement = Arrangement.Center
+                                        ) {
+                                            Text(
+                                                text = "تعذر فتح الصفحة المحفوظة داخل التطبيق.",
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                color = MaterialTheme.colorScheme.error,
+                                                textAlign = TextAlign.Center
+                                            )
+                                            Spacer(modifier = Modifier.height(12.dp))
+                                            Button(onClick = { uiVisible = true }) {
+                                                Icon(Icons.Default.Refresh, contentDescription = null)
+                                                Spacer(modifier = Modifier.width(8.dp))
+                                                Text("إعادة المحاولة")
                                             }
                                         }
+                                    }
                                     }
                                 )
                             }
